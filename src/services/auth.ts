@@ -67,7 +67,12 @@ export const STORAGE_KEYS = {
 function normalizeRole(r: any): Role {
   const v = (r ?? "").toString().trim().toUpperCase();
 
-  if (v === "ADMIN") return "ADMIN";
+  // ✅ SUPER_ADMIN (demande client, 2026-12-04) : traité comme ADMIN
+  // partout côté frontend — même accès total, un seul point de
+  // normalisation au lieu de modifier chaque check "role === ADMIN"
+  // dispersé dans l'app (backend : voir requireRole/isAdmin, qui
+  // reconnaissent SUPER_ADMIN directement sans passer par ce mapping).
+  if (v === "ADMIN" || v === "SUPER_ADMIN") return "ADMIN";
 
   if (
     v === "VENDEUR" ||

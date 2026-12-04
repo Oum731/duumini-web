@@ -57,7 +57,7 @@ export type Paged<T> = { items: T[]; pageInfo: PageInfo };
 
 function normalizeRole(r: any): Role {
   const v = (r ?? "").toString().trim().toUpperCase();
-  if (v === "ADMIN") return "ADMIN";
+  if (v === "ADMIN" || v === "SUPER_ADMIN") return "ADMIN";
   if (v === "VENDEUR") return "VENDEUR";
   if (v === "FOURNISSEUR") return "FOURNISSEUR";
   if (v === "RESTAURANT") return "RESTAURANT";
