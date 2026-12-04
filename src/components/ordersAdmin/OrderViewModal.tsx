@@ -119,6 +119,12 @@ export default function OrderViewModal(props: {
     .map(normalizePhone)
     .includes(currentUserPhone);
 
+  // ✅ Gestion du paiement d'une commande existante : réservée au super
+  // admin seul (demande client, 2026-12-04) — distinct de canModifyFromFront
+  // ci-dessus (verrou plus large : statut rapide, annulation...), que même
+  // un ADMIN classique ne peut plus toucher pour le paiement spécifiquement.
+  const canModifyPayment = !!currentUser?.is_super_admin;
+
   // ✅ Édition complète (client/produits/montant) : ouverte à ADMIN et aux
   // comptes COMMERCIAL — cohérent avec la création de commande et la
   // modification de remise, plus large que canModifyFromFront (liste dédiée
@@ -571,13 +577,13 @@ export default function OrderViewModal(props: {
 
                             {updatePaymentAvailable ? (
                               <div className="mt-3">
-                                {!canModifyFromFront ? (
+                                {!canModifyPayment ? (
                                   <div
                                     className="alert alert-light border small mb-2"
                                     style={wrapText}
                                   >
-                                    Modification du paiement verrouillée pour ce
-                                    compte.
+                                    Seul le super admin peut modifier le paiement d'une
+                                    commande.
                                   </div>
                                 ) : null}
 
@@ -587,10 +593,10 @@ export default function OrderViewModal(props: {
                                       className="form-select form-select-sm"
                                       value={payEditMode}
                                       onChange={(e) =>
-                                        canModifyFromFront &&
+                                        canModifyPayment &&
                                         setPayEditMode(e.target.value as any)
                                       }
-                                      disabled={!canModifyFromFront || paySaving}
+                                      disabled={!canModifyPayment || paySaving}
                                     >
                                       <option value="ADD">Ajouter</option>
                                       <option value="SET">Fixer</option>
@@ -610,12 +616,12 @@ export default function OrderViewModal(props: {
                                       }
                                       value={toInputNumberValue(payInput)}
                                       onChange={(e) =>
-                                        canModifyFromFront &&
+                                        canModifyPayment &&
                                         setPayInput(
                                           fromInputNumberValue(e.target.value)
                                         )
                                       }
-                                      disabled={!canModifyFromFront || paySaving}
+                                      disabled={!canModifyPayment || paySaving}
                                     />
                                   </div>
 
@@ -624,10 +630,10 @@ export default function OrderViewModal(props: {
                                       className="form-select form-select-sm"
                                       value={payMethod}
                                       onChange={(e) =>
-                                        canModifyFromFront &&
+                                        canModifyPayment &&
                                         setPayMethod(e.target.value)
                                       }
-                                      disabled={!canModifyFromFront || paySaving}
+                                      disabled={!canModifyPayment || paySaving}
                                       style={wrapText}
                                     >
                                       <option value="CASH">Cash</option>
@@ -647,10 +653,10 @@ export default function OrderViewModal(props: {
                                       placeholder="Note (optionnel)"
                                       value={payNote}
                                       onChange={(e) =>
-                                        canModifyFromFront &&
+                                        canModifyPayment &&
                                         setPayNote(e.target.value)
                                       }
-                                      disabled={!canModifyFromFront || paySaving}
+                                      disabled={!canModifyPayment || paySaving}
                                       style={wrapText}
                                     />
                                   </div>
@@ -660,13 +666,13 @@ export default function OrderViewModal(props: {
                                   <button
                                     className="btn btn-sm btn-dark"
                                     onClick={() => {
-                                      if (!canModifyFromFront) return;
+                                      if (!canModifyPayment) return;
                                       onSavePayment();
                                     }}
-                                    disabled={!canModifyFromFront || paySaving}
+                                    disabled={!canModifyPayment || paySaving}
                                     title={
-                                      !canModifyFromFront
-                                        ? modificationLockMessage
+                                      !canModifyPayment
+                                        ? "Seul le super admin peut modifier le paiement d'une commande."
                                         : undefined
                                     }
                                   >

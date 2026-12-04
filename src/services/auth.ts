@@ -46,6 +46,11 @@ export type User = {
    * flags pilotent l'accès à /commercial indépendamment du rôle principal. */
   has_commercial_profile?: boolean;
   has_warehouse_manager_profile?: boolean;
+  /** ✅ `role` normalise SUPER_ADMIN en "ADMIN" (même accès partout) — ce
+   * flag garde la distinction exacte pour les quelques endroits qui
+   * doivent réserver une action au super admin seul (ex. modifier le
+   * paiement d'une commande existante). */
+  is_super_admin?: boolean;
 };
 
 type LoginRes = {
@@ -152,6 +157,7 @@ function normalizeUser(u: any): User {
   return {
     ...u,
     phone: normalizePhone(String(u.phone || "")),
+    is_super_admin: String(u.role || "").trim().toUpperCase() === "SUPER_ADMIN",
     role: normalizeRole(u.role),
     sexe: normalizeSexe(u.sexe),
     impersonation: getImpersonationMeta() || u.impersonation || null,
